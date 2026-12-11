@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search } from "lucide-react";
 import BriefingCard from "@/components/BriefingCard";
-import ThemeSwitcher from "@/components/ThemeSwitcher";
+import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
 import { fetchHistory, type HistoryBriefing } from "@/lib/history";
 import { CATEGORIES, type BriefingItem } from "@/lib/types";
 import { categoryMeta } from "@/lib/categories";
@@ -101,7 +101,34 @@ export default function ArchivePage() {
   return (
     <div className="min-h-dvh bg-paper text-ink">
       <header className="sticky top-0 z-40 border-b border-rule bg-paper">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        {/* Compact mobile header, same two row pattern as the home page */}
+        <div className="md:hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <Link
+              href="/"
+              className="font-display min-w-0 truncate text-[22px] font-black leading-none tracking-tight"
+            >
+              Dev Pulse
+            </Link>
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeCycleButton />
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 px-4 pb-2.5">
+            <p className="min-w-0 truncate text-xs text-steel">
+              Past briefings, newest first
+            </p>
+            <Link
+              href="/"
+              className="shrink-0 text-xs font-semibold text-ink"
+            >
+              Back to today
+            </Link>
+          </div>
+        </div>
+
+        {/* Desktop header */}
+        <div className="mx-auto hidden w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 md:flex">
           <div className="min-w-0">
             <Link
               href="/"
@@ -229,7 +256,7 @@ export default function ArchivePage() {
           <div className="mt-8 md:grid md:grid-cols-[260px_1fr] md:gap-12">
             <aside>
               <div
-                className="mb-6 flex gap-2 overflow-x-auto pb-1 md:mb-0 md:flex-col md:gap-0 md:overflow-visible md:pb-0"
+                className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 no-scrollbar md:mx-0 md:mb-0 md:flex-col md:gap-0 md:overflow-visible md:px-0 md:pb-0"
                 role="group"
                 aria-label="Pick a briefing date"
               >
@@ -243,7 +270,7 @@ export default function ArchivePage() {
                       type="button"
                       onClick={() => setSelectedId(b.id)}
                       aria-current={isActive ? "true" : undefined}
-                      className={`min-h-11 shrink-0 border-l-2 px-3 py-2 text-left text-[15px] md:w-full ${
+                      className={`min-h-11 shrink-0 snap-start border-l-2 px-3 py-2 text-left text-[15px] md:w-full ${
                         isActive
                           ? "border-signal font-semibold text-signal"
                           : "border-transparent text-ink"
@@ -261,6 +288,7 @@ export default function ArchivePage() {
                     </button>
                   );
                 })}
+                <span className="w-2 shrink-0 md:hidden" aria-hidden="true" />
               </div>
             </aside>
 
