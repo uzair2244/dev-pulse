@@ -18,10 +18,10 @@ export default function CategoryChip({
       type="button"
       onClick={() => onSelect(category)}
       aria-pressed={active}
-      className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-all duration-300 active:scale-95 ${
+      className={`min-h-10 shrink-0 border px-4 text-sm font-semibold ${
         active
-          ? "border-cyan-400/60 bg-gradient-to-r from-cyan-400/20 to-violet-500/20 text-cyan-100"
-          : "glass text-slate-300 hover:border-cyan-400/40 hover:text-slate-100"
+          ? "border-ink bg-ink text-paper"
+          : "border-rule bg-paper text-ink"
       }`}
     >
       {label}

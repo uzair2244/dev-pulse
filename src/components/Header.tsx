@@ -1,4 +1,5 @@
-import { Activity, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import type { BitcoinSnapshot } from "@/lib/types";
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) {
@@ -17,50 +18,109 @@ function formatDate(dateStr: string | null): string {
   }).format(d);
 }
 
+function formatPrice(price: number | null): string {
+  if (price === null || price === undefined) return "Price not available";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(price);
+}
+
 export default function Header({
   briefingDate,
   isSample,
   onRefresh,
   refreshing,
+  bitcoin,
+  itemCount,
+  sourceLabel,
 }: {
   briefingDate: string | null;
   isSample: boolean;
   onRefresh: () => void;
   refreshing: boolean;
+  bitcoin: BitcoinSnapshot | null;
+  itemCount: number;
+  sourceLabel: string;
 }) {
+  const change = bitcoin?.change_24h ?? null;
+  const changeUp = change !== null && change >= 0;
+  const changeText =
+    change === null
+      ? "Change not available"
+      : `${changeUp ? "Up" : "Down"} ${Math.abs(change).toFixed(1)} percent in 24 hours`;
+
   return (
-    <header className="sticky top-0 z-40">
-      <div className="glass border-x-0 border-t-0 px-5 pt-4 pb-4 sm:pt-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400/25 to-violet-500/25 border border-white/10">
-              <Activity size={22} className="text-cyan-300" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-xs font-medium tracking-wide text-slate-400">
-                {formatDate(briefingDate)}
-              </p>
-              <h1 className="text-xl font-bold leading-tight text-slate-100">
-                Good morning <span className="text-gradient">Uzair</span>
-              </h1>
-            </div>
+    <header className="sticky top-0 z-40 border-b border-rule bg-paper">
+      {/* Compact mobile header */}
+      <div className="flex items-center justify-between gap-3 px-4 py-3 md:hidden">
+        <div>
+          <p className="font-display text-[22px] font-black leading-none tracking-tight">
+            Dev Pulse
+          </p>
+          <p className="mt-1 text-xs text-steel">{formatDate(briefingDate)}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={refreshing}
+          aria-label="Refresh briefing"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center border border-rule bg-paper text-ink disabled:opacity-50"
+        >
+          <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Desktop masthead */}
+      <div className="mx-auto hidden w-full max-w-6xl px-6 md:block">
+        <div className="flex items-end justify-between gap-6 pb-4 pt-6">
+          <div>
+            <p className="text-sm text-steel">{formatDate(briefingDate)}</p>
+            <p className="font-display mt-1 text-[42px] font-black leading-none tracking-tight">
+              Dev Pulse
+            </p>
+            <p className="font-display mt-2 text-lg italic text-steel">
+              Good morning, Uzair
+            </p>
           </div>
           <button
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            aria-label="Refresh briefing"
-            className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full glass text-slate-200 transition-all duration-300 hover:border-cyan-400/50 active:scale-95 disabled:opacity-50"
+            className="flex min-h-11 shrink-0 items-center gap-2 border border-ink px-4 text-sm font-semibold text-ink disabled:opacity-50"
           >
-            <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+            Refresh
           </button>
         </div>
-        {isSample && (
-          <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
-            Sample briefing. Connect Supabase to see today&apos;s real briefing.
-          </p>
-        )}
+
+        <div className="flex flex-wrap items-center gap-x-0 border-t border-rule py-2 text-sm">
+          <span className="pr-4">
+            <span className="font-semibold">Bitcoin </span>
+            <span className="tnum font-semibold">{formatPrice(bitcoin?.price_usd ?? null)}</span>
+          </span>
+          <span
+            className={`border-l border-rule px-4 font-medium ${
+              change === null ? "text-steel" : changeUp ? "text-market" : "text-pulse"
+            }`}
+          >
+            {changeText}
+          </span>
+          <span className="border-l border-rule px-4 text-steel">
+            {itemCount} {itemCount === 1 ? "story" : "stories"} today
+          </span>
+          <span className="border-l border-rule px-4 text-steel">{sourceLabel}</span>
+        </div>
       </div>
+
+      {isSample && (
+        <p className="border-t border-rule bg-wash px-4 py-2 text-center text-xs text-steel md:text-left">
+          <span className="mx-auto block max-w-6xl px-0 md:px-6">
+            Sample briefing. Connect Supabase to see today&apos;s real briefing.
+          </span>
+        </p>
+      )}
     </header>
   );
 }

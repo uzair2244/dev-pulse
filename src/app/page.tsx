@@ -8,7 +8,7 @@ import BottomNav, { type TabId } from "@/components/BottomNav";
 import CategoryChip from "@/components/CategoryChip";
 import BriefingCard from "@/components/BriefingCard";
 import BitcoinCard from "@/components/BitcoinCard";
-import { CATEGORIES, type BriefingResponse, type Category } from "@/lib/types";
+import { CATEGORIES, type BriefingItem, type BriefingResponse, type Category } from "@/lib/types";
 import { categoryMeta } from "@/lib/categories";
 
 const SLUGS: Record<string, TabId> = {
@@ -77,77 +77,143 @@ function Feed() {
     [pathname, router, searchParams]
   );
 
-  const visibleItems = useMemo(() => {
-    if (!data) return [];
-    if (active === "all") return data.items;
-    return data.grouped[active] ?? [];
+  const lead = useMemo(() => {
+    if (!data?.briefing || active !== "all") return null;
+    return (
+      data.grouped["AI Tools Trending"]?.[0] ?? data.items[0] ?? null
+    );
   }, [data, active]);
 
-  const showBitcoin =
+  const sections: Array<{ category: Category; items: BriefingItem[] }> =
+    useMemo(() => {
+      if (!data) return [];
+      const cats = active === "all" ? CATEGORIES : [active as Category];
+      return cats.map((category) => ({
+        category,
+        items: (data.grouped[category] ?? []).filter(
+          (item) => item.id !== lead?.id
+        ),
+      }));
+    }, [data, active, lead]);
+
+  const showBitcoinMobile =
     (active === "all" || active === "Bitcoin Only") && data?.briefing;
 
+  const sourceLabel =
+    data?.source === "supabase" ? "Live from Supabase" : "Sample data";
+
   return (
-    <div className="aurora-bg relative min-h-dvh">
-      <div
-        aria-hidden="true"
-        className="animate-drift pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-violet-500/15 blur-[100px]"
+    <div className="min-h-dvh bg-paper text-ink">
+      <Header
+        briefingDate={data?.briefing?.briefing_date ?? null}
+        isSample={data?.isSample ?? false}
+        onRefresh={() => load(true)}
+        refreshing={refreshing}
+        bitcoin={data?.briefing?.bitcoin ?? null}
+        itemCount={data?.items.length ?? 0}
+        sourceLabel={sourceLabel}
       />
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-2xl flex-col">
-        <Header
-          briefingDate={data?.briefing?.briefing_date ?? null}
-          isSample={data?.isSample ?? false}
-          onRefresh={() => load(true)}
-          refreshing={refreshing}
-        />
 
-        <main className="flex-1 px-4 pb-32 pt-5 sm:px-5">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-24 text-slate-400">
-              <Loader2 size={28} className="animate-spin text-cyan-300" aria-hidden="true" />
-              <p className="text-sm">Loading today&apos;s briefing...</p>
-            </div>
-          ) : error ? (
-            <div className="glass-card rounded-3xl p-6 text-center">
-              <p className="mb-4 text-base font-semibold text-slate-100">{error}</p>
-              <button
-                type="button"
-                onClick={() => load(true)}
-                className="min-h-11 rounded-full bg-cyan-400 px-6 text-sm font-semibold text-black transition-all duration-300 hover:shadow-[0_0_24px_rgba(0,240,255,0.35)] active:scale-95"
-              >
-                Try again
-              </button>
-            </div>
-          ) : !data?.briefing ? (
-            <div className="glass-card animate-rise rounded-3xl p-6 text-center sm:p-8">
-              <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-400/10 border border-cyan-400/20">
-                <CalendarClock size={26} className="text-cyan-300" aria-hidden="true" />
-              </span>
-              <h2 className="mb-2 text-xl font-bold text-slate-100">
-                No briefing for today yet
-              </h2>
-              <p className="mx-auto mb-2 max-w-sm text-sm leading-relaxed text-slate-400">
-                The daily research job runs at 07:00 Asia/Karachi and seeds
-                today&apos;s briefing. Please check back after that time.
-              </p>
-              <p className="text-xs text-slate-500">
-                Source: Supabase. No sample data is shown here.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold text-slate-100">
-                  {active === "all"
-                    ? "Today&apos;s briefing"
-                    : categoryMeta(active as Category).id}
-                </h2>
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-400">
-                  {data.source === "supabase" ? "Live from Supabase" : "Sample data"}
-                </span>
+      <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 md:pt-8">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-24 text-steel">
+            <Loader2 size={28} className="animate-spin text-signal" aria-hidden="true" />
+            <p className="text-sm">Loading today&apos;s briefing...</p>
+          </div>
+        ) : error ? (
+          <div className="border border-rule p-6 text-center">
+            <p className="mb-4 text-base font-semibold">{error}</p>
+            <button
+              type="button"
+              onClick={() => load(true)}
+              className="min-h-11 bg-signal px-6 text-sm font-semibold text-paper"
+            >
+              Try again
+            </button>
+          </div>
+        ) : !data?.briefing ? (
+          <div className="mx-auto max-w-xl border border-rule p-6 text-center sm:p-8">
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border border-rule">
+              <CalendarClock size={26} className="text-signal" aria-hidden="true" />
+            </span>
+            <h2 className="font-display mb-2 text-2xl font-bold">
+              No briefing for today yet
+            </h2>
+            <p className="mx-auto mb-2 max-w-sm text-sm leading-relaxed text-steel">
+              The daily research job runs at 07:00 Asia/Karachi and seeds
+              today&apos;s briefing. Please check back after that time.
+            </p>
+            <p className="text-[13px] text-steel">
+              Source: Supabase. No sample data is shown here.
+            </p>
+          </div>
+        ) : (
+          <div className="md:grid md:grid-cols-[300px_1fr] md:gap-12">
+            {/* Left rail, desktop only */}
+            <aside className="hidden md:block">
+              <div className="sticky top-36 space-y-8">
+                <BitcoinCard
+                  bitcoin={data.briefing.bitcoin}
+                  isSample={data.isSample}
+                />
+                <nav aria-label="Briefing sections">
+                  <h2 className="font-display mb-3 text-lg font-bold">
+                    Sections
+                  </h2>
+                  <ul>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setTab("all")}
+                        aria-current={active === "all" ? "page" : undefined}
+                        className={`flex w-full min-h-11 items-center justify-between border-l-2 px-3 text-left text-[15px] ${
+                          active === "all"
+                            ? "border-signal font-semibold text-signal"
+                            : "border-transparent text-ink"
+                        }`}
+                      >
+                        All sections
+                        <span className="text-[13px] text-steel">
+                          {data.items.length}
+                        </span>
+                      </button>
+                    </li>
+                    {CATEGORIES.map((cat) => {
+                      const count = data.grouped[cat]?.length ?? 0;
+                      const isActive = active === cat;
+                      return (
+                        <li key={cat}>
+                          <button
+                            type="button"
+                            onClick={() => setTab(cat)}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`flex w-full min-h-11 items-center justify-between border-l-2 px-3 text-left text-[15px] ${
+                              isActive
+                                ? "border-signal font-semibold text-signal"
+                                : "border-transparent text-ink"
+                            }`}
+                          >
+                            {categoryMeta(cat).short}
+                            <span className="text-[13px] text-steel">{count}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </nav>
+                <p className="border-t border-rule pt-4 text-[13px] leading-relaxed text-steel">
+                  {sourceLabel}. Briefing for {data.briefing.briefing_date}.
+                  Items link out to their original sources. Bitcoin means
+                  Bitcoin only.
+                </p>
               </div>
+            </aside>
 
+            {/* Main area */}
+            <div className="min-w-0">
+              {/* Category chips, mobile only */}
               <div
-                className="mb-5 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="mb-6 flex gap-2 overflow-x-auto pb-1 md:hidden"
                 role="group"
                 aria-label="Filter by category"
               >
@@ -166,8 +232,9 @@ function Feed() {
                 ))}
               </div>
 
-              {showBitcoin && (
-                <div className="mb-4">
+              {/* Bitcoin panel, mobile only */}
+              {showBitcoinMobile && (
+                <div className="mb-8 md:hidden">
                   <BitcoinCard
                     bitcoin={data.briefing.bitcoin}
                     isSample={data.isSample}
@@ -175,31 +242,60 @@ function Feed() {
                 </div>
               )}
 
-              {visibleItems.length === 0 ? (
-                <div className="glass-card rounded-3xl p-6 text-center">
-                  <Inbox size={26} className="mx-auto mb-3 text-slate-500" aria-hidden="true" />
-                  <p className="text-sm text-slate-400">
+              {/* Lead story, all sections view only */}
+              {lead && (
+                <div className="mb-10 border-b-2 border-ink pb-8">
+                  <p className="mb-2 text-[13px] font-semibold text-signal">
+                    {categoryMeta(lead.category).short}
+                  </p>
+                  <BriefingCard item={lead} lead />
+                </div>
+              )}
+
+              {sections.every((s) => s.items.length === 0) && !lead ? (
+                <div className="border border-rule p-6 text-center">
+                  <Inbox size={26} className="mx-auto mb-3 text-steel" aria-hidden="true" />
+                  <p className="text-sm text-steel">
                     Nothing in this section today. Try another section.
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-4">
-                  {visibleItems.map((item, i) => (
-                    <BriefingCard key={item.id} item={item} index={i} />
-                  ))}
+                <div className="md:columns-2 md:gap-10">
+                  {sections.map(
+                    ({ category, items }) =>
+                      items.length > 0 && (
+                        <section
+                          key={category}
+                          aria-label={category}
+                          className="mb-10 break-inside-avoid"
+                        >
+                          <h2 className="font-display mb-1 text-xl font-bold">
+                            {category}
+                          </h2>
+                          <p className="mb-5 text-[13px] text-steel">
+                            {categoryMeta(category).tagline}
+                          </p>
+                          <div className="flex flex-col gap-6">
+                            {items.map((item) => (
+                              <BriefingCard key={item.id} item={item} />
+                            ))}
+                          </div>
+                        </section>
+                      )
+                  )}
                 </div>
               )}
 
-              <p className="mt-6 text-center text-xs leading-relaxed text-slate-500">
+              <p className="mt-4 border-t border-rule pt-4 text-[13px] leading-relaxed text-steel md:hidden">
                 Briefing for {data.briefing.briefing_date}. Items link out to
                 their original sources. Bitcoin means Bitcoin only.
               </p>
-            </>
-          )}
-        </main>
+            </div>
+          </div>
+        )}
+      </main>
 
-        <BottomNav active={active} onChange={setTab} />
-      </div>
+      <BottomNav active={active} onChange={setTab} />
     </div>
   );
 }
@@ -208,8 +304,8 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-[#050505] text-slate-400">
-          <Loader2 size={28} className="animate-spin text-cyan-300" aria-hidden="true" />
+        <div className="flex min-h-dvh items-center justify-center bg-paper text-steel">
+          <Loader2 size={28} className="animate-spin text-signal" aria-hidden="true" />
         </div>
       }
     >
