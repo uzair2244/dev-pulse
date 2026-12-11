@@ -8,6 +8,7 @@ import BottomNav, { type TabId } from "@/components/BottomNav";
 import CategoryChip from "@/components/CategoryChip";
 import BriefingCard from "@/components/BriefingCard";
 import BitcoinCard from "@/components/BitcoinCard";
+import ToolOfDayCard from "@/components/ToolOfDayCard";
 import { CATEGORIES, type BriefingItem, type BriefingResponse, type Category } from "@/lib/types";
 import { categoryMeta } from "@/lib/categories";
 
@@ -371,6 +372,11 @@ function Feed() {
                     )}
                   </ul>
                 </div>
+              )}
+
+              {/* Tool of the day, free, all sections view only */}
+              {active === "all" && (
+                <ToolOfDayCard tool={data.briefing.tool_of_day} />
               )}
 
               {/* Lead story, all sections view only */}

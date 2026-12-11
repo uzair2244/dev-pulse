@@ -10,6 +10,7 @@ create table if not exists public.briefings (
   bitcoin_price_usd numeric,
   bitcoin_change_24h numeric,
   bitcoin_summary text,
+  tool_of_day jsonb,
   created_at timestamptz not null default now()
 );
 

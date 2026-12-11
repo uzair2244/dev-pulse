@@ -2,6 +2,7 @@ import type {
   BitcoinSnapshot,
   BriefingItem,
   Category,
+  ToolOfDay,
 } from "@/lib/types";
 
 export interface HistoryBriefing {
@@ -10,6 +11,7 @@ export interface HistoryBriefing {
   title: string;
   created_at: string;
   bitcoin: BitcoinSnapshot | null;
+  tool_of_day: ToolOfDay | null;
   items: BriefingItem[];
   counts: Partial<Record<Category, number>>;
 }

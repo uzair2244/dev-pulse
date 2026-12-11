@@ -39,6 +39,7 @@ const { data: briefing, error: briefingError } = await supabase
       bitcoin_price_usd: data.bitcoin?.price_usd ?? null,
       bitcoin_change_24h: data.bitcoin?.change_24h ?? null,
       bitcoin_summary: data.bitcoin?.summary ?? null,
+      tool_of_day: data.tool_of_day ?? null,
     },
     { onConflict: "briefing_date" }
   )
@@ -71,5 +72,6 @@ if (itemsError) {
 }
 
 console.log(
-  `Seeded briefing for ${briefing.briefing_date} with ${rows.length} items.`
+  `Seeded briefing for ${briefing.briefing_date} with ${rows.length} items` +
+    (data.tool_of_day?.name ? ` and tool of the day ${data.tool_of_day.name}.` : ".")
 );

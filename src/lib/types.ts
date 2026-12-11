@@ -27,12 +27,24 @@ export interface BitcoinSnapshot {
   summary: string;
 }
 
+export interface ToolOfDay {
+  name: string;
+  url: string;
+  tagline: string;
+  replaces: string;
+  prompt: string;
+  setup_steps: string[];
+  time_saved: string;
+  tested_note: string;
+}
+
 export interface Briefing {
   id: string;
   briefing_date: string;
   title: string;
   created_at: string;
   bitcoin: BitcoinSnapshot | null;
+  tool_of_day: ToolOfDay | null;
 }
 
 export type BriefingSource = "supabase" | "sample";
@@ -49,6 +61,7 @@ export interface SeedBriefingJson {
   date: string;
   title: string;
   bitcoin: BitcoinSnapshot;
+  tool_of_day?: ToolOfDay;
   items: Array<{
     category: Category;
     title: string;

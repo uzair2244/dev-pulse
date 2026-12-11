@@ -155,6 +155,12 @@ export default function Header({
             >
               Archive
             </Link>
+            <Link
+              href="/tools"
+              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold text-ink"
+            >
+              Tools
+            </Link>
             <button
               type="button"
               onClick={onRefresh}

@@ -45,15 +45,42 @@ Use this prompt word for word, with today as the briefing date.
 >    allowed only if the news itself is new.
 > 6. Write the result as JSON matching scripts/sample-briefing.json
 >    exactly: date, title, bitcoin with price_usd, change_24h, and
->    summary, and items with category, title, summary, why_it_matters,
->    source_name, source_url, and published_at where known. Use the
->    exact category names from that file.
+>    summary, tool_of_day with name, url, tagline, replaces, prompt,
+>    setup_steps, time_saved, and tested_note, and items with
+>    category, title, summary, why_it_matters, source_name,
+>    source_url, and published_at where known. Use the exact category
+>    names from that file.
 > 7. Save the JSON to a dated file, then run the seed script with
 >    SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the secure store.
 >    Never print the keys, and never put them in the JSON file.
 > 8. After seeding, confirm how many items were stored and the
 >    briefing date. If the seed fails, report the error and do not
 >    claim the briefing is live.
+
+## Tool of the day
+
+One tool per briefing, never more. Pick a real AI tool that is
+trending and genuinely useful for a React or Next.js developer or a
+freelancer. Open its real site or docs page and use the real URL.
+Write the prompt yourself from what the tool actually does, so the
+prompt works if the reader pastes it in as written.
+
+Rules:
+
+1. One tool per day. Never list several tools in one briefing.
+2. The tool must be real and tested. Say in tested_note what real
+   task it was checked against, for example a pricing section built
+   with it and pulled into a Next.js app.
+3. Write what manual task it replaces in plain words, the exact
+   prompt to use, and short setup steps that follow the real
+   workflow on the tool site.
+4. State time saved honestly, for example about an hour on a
+   typical UI section. Never promise a saving you cannot stand
+   behind.
+5. Check the past briefings in Supabase first and never repeat a
+   tool from a past briefing.
+6. Never invent a capability, a feature, or a price. If you did
+   not see it on the real site or in its docs, leave it out.
 
 ## Seed command
 
@@ -68,3 +95,6 @@ node scripts/seed.mjs scripts/briefing-YYYY-MM-DD.json
 2. Never include any crypto other than Bitcoin.
 3. Never present a price it did not verify today.
 4. Never repeat yesterday briefing items as new.
+5. Never repeat a tool of the day from a past briefing.
+6. Never list several tools in one briefing.
+7. Never invent a tool capability, feature, or price.

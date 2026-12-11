@@ -143,6 +143,12 @@ export default function ArchivePage() {
           <div className="flex shrink-0 items-center gap-3">
             <ThemeSwitcher />
             <Link
+              href="/tools"
+              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
+            >
+              Tools
+            </Link>
+            <Link
               href="/"
               className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
             >

@@ -6,6 +6,7 @@ import type {
   BriefingItem,
   BriefingResponse,
   Category,
+  ToolOfDay,
 } from "@/lib/types";
 import { CATEGORIES } from "@/lib/types";
 
@@ -17,6 +18,7 @@ interface BriefingRow {
   bitcoin_price_usd: number | null;
   bitcoin_change_24h: number | null;
   bitcoin_summary: string | null;
+  tool_of_day: ToolOfDay | null;
 }
 
 interface ItemRow {
@@ -47,7 +49,7 @@ export async function GET(): Promise<NextResponse<BriefingResponse>> {
   const { data: briefingRows, error: briefingError } = await supabase
     .from("briefings")
     .select(
-      "id, briefing_date, title, created_at, bitcoin_price_usd, bitcoin_change_24h, bitcoin_summary"
+      "id, briefing_date, title, created_at, bitcoin_price_usd, bitcoin_change_24h, bitcoin_summary, tool_of_day"
     )
     .order("briefing_date", { ascending: false })
     .limit(1);
@@ -77,6 +79,7 @@ export async function GET(): Promise<NextResponse<BriefingResponse>> {
             change_24h: row.bitcoin_change_24h,
             summary: row.bitcoin_summary ?? "",
           },
+    tool_of_day: row.tool_of_day ?? null,
   };
 
   const { data: itemRows, error: itemError } = await supabase

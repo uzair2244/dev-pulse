@@ -45,6 +45,24 @@ export function getSampleBriefing(): BriefingResponse {
       summary:
         "Sample snapshot only. Bitcoin is shown near 97,450 dollars, up 2.4 percent over the last 24 hours, with steady trading volume and a calm market mood.",
     },
+    tool_of_day: {
+      name: "Sample tool",
+      url: "https://example.com/sample-tool",
+      tagline:
+        "Sample tool. Describe a UI and get React code back.",
+      replaces:
+        "Sample task. Hand building a landing page section from scratch.",
+      prompt:
+        "Sample prompt. Build a clean hero section for a portfolio in React and Tailwind CSS.",
+      setup_steps: [
+        "Open the sample tool site",
+        "Paste the prompt above",
+        "Copy the code into your project",
+      ],
+      time_saved: "About 30 minutes on a sample UI section",
+      tested_note:
+        "Sample tool. Not a real tool, shown only when Supabase is not connected.",
+    },
   };
 
   const items: BriefingItem[] = [
