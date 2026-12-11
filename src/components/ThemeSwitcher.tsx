@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 
 type ThemeChoice = "light" | "dark" | "auto";
 
 const STORAGE_KEY = "dev-pulse-theme";
 const CHOICES: ThemeChoice[] = ["light", "dark", "auto"];
+const THEME_EVENT = "dev-pulse-theme-change";
 
 function isDarkChoice(choice: ThemeChoice): boolean {
   if (choice === "dark") return true;
@@ -38,17 +40,30 @@ function applyChoice(choice: ThemeChoice) {
   }
 }
 
-export default function ThemeSwitcher() {
+/*
+ * One shared hook for every theme control on the page. The desktop
+ * segmented switcher and the mobile cycle button both read and write
+ * the same localStorage key, and a window event keeps every mounted
+ * control in sync when another one changes the choice.
+ */
+function useThemeChoice() {
   const [choice, setChoice] = useState<ThemeChoice>(readStoredChoice);
 
   useEffect(() => {
     applyChoice(choice);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onSystemChange = () => {
-      if (choice === "auto") applyChoice("auto");
+      if (readStoredChoice() === "auto") applyChoice("auto");
+    };
+    const onExternalChange = () => {
+      setChoice(readStoredChoice());
     };
     mq.addEventListener("change", onSystemChange);
-    return () => mq.removeEventListener("change", onSystemChange);
+    window.addEventListener(THEME_EVENT, onExternalChange);
+    return () => {
+      mq.removeEventListener("change", onSystemChange);
+      window.removeEventListener(THEME_EVENT, onExternalChange);
+    };
   }, [choice]);
 
   const pick = (next: ThemeChoice) => {
@@ -57,8 +72,21 @@ export default function ThemeSwitcher() {
     } catch {
       /* Storage unavailable: the choice still applies for this visit. */
     }
+    window.dispatchEvent(new Event(THEME_EVENT));
     setChoice(next);
   };
+
+  return { choice, pick };
+}
+
+const CHOICE_LABEL: Record<ThemeChoice, string> = {
+  light: "Light",
+  dark: "Dark",
+  auto: "Auto",
+};
+
+export default function ThemeSwitcher() {
+  const { choice, pick } = useThemeChoice();
 
   return (
     <div
@@ -68,7 +96,6 @@ export default function ThemeSwitcher() {
     >
       {CHOICES.map((c) => {
         const active = choice === c;
-        const label = c === "light" ? "Light" : c === "dark" ? "Dark" : "Auto";
         return (
           <button
             key={c}
@@ -79,10 +106,33 @@ export default function ThemeSwitcher() {
               active ? "bg-ink text-paper" : "text-ink"
             }`}
           >
-            {label}
+            {CHOICE_LABEL[c]}
           </button>
         );
       })}
     </div>
+  );
+}
+
+/*
+ * Mobile theme control: one 44px icon button that cycles Light, then
+ * Dark, then Auto. The icon shows the current choice, and the label
+ * names the current theme and the one a tap switches to.
+ */
+export function ThemeCycleButton() {
+  const { choice, pick } = useThemeChoice();
+  const next: ThemeChoice =
+    choice === "light" ? "dark" : choice === "dark" ? "auto" : "light";
+  const Icon = choice === "light" ? Sun : choice === "dark" ? Moon : Monitor;
+
+  return (
+    <button
+      type="button"
+      onClick={() => pick(next)}
+      aria-label={`Theme ${CHOICE_LABEL[choice]}, switch to ${CHOICE_LABEL[next]}`}
+      className="flex h-11 w-11 shrink-0 items-center justify-center border border-rule bg-paper text-ink"
+    >
+      <Icon size={18} aria-hidden="true" />
+    </button>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarClock, Inbox, Loader2 } from "lucide-react";
 import Header from "@/components/Header";
@@ -37,11 +37,41 @@ function Feed() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const chipRowRef = useRef<HTMLDivElement>(null);
 
   const active: TabId = useMemo(() => {
     const slug = searchParams.get("category") ?? "all";
     return SLUGS[slug] ?? "all";
   }, [searchParams]);
+
+  /*
+   * Keep the active chip visible when the tab changes, scrolling the
+   * chip row only, never the page. Instant under reduced motion.
+   */
+  useEffect(() => {
+    const row = chipRowRef.current;
+    if (!row) return;
+    const el = row.querySelector<HTMLElement>(
+      `[data-category="${CSS.escape(active)}"]`
+    );
+    if (!el) return;
+    const rowRect = row.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const pad = 16;
+    if (
+      elRect.left < rowRect.left + pad ||
+      elRect.right > rowRect.right - pad
+    ) {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      row.scrollTo({
+        left:
+          row.scrollLeft + (elRect.left - rowRect.left) - pad,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    }
+  }, [active]);
 
   const load = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -220,9 +250,12 @@ function Feed() {
 
             {/* Main area */}
             <div className="min-w-0">
-              {/* Category chips, mobile only */}
+              {/* Category chips, mobile only. The row runs edge to edge
+                  with padding inside the scroll area, so the last chip
+                  scrolls fully into view with room to spare. */}
               <div
-                className="mb-6 flex gap-2 overflow-x-auto pb-1 md:hidden"
+                ref={chipRowRef}
+                className="no-scrollbar -mx-4 mb-6 flex snap-x gap-2 overflow-x-auto scroll-px-4 pb-1 pl-4 pt-1 sm:-mx-6 sm:scroll-px-6 sm:pl-6 md:hidden"
                 role="group"
                 aria-label="Filter by category"
               >
@@ -239,6 +272,12 @@ function Feed() {
                     onSelect={setTab}
                   />
                 ))}
+                {/*
+                  Trailing spacer: the end padding of a scroll row is not
+                  honoured by every browser, so a real element guarantees
+                  the last chip scrolls fully into view with room to spare.
+                */}
+                <span aria-hidden="true" className="w-4 shrink-0 sm:w-6" />
               </div>
 
               {/* Bitcoin panel, mobile only */}

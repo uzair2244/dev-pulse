@@ -16,9 +16,10 @@ export default function CategoryChip({
   return (
     <button
       type="button"
+      data-category={category}
       onClick={() => onSelect(category)}
       aria-pressed={active}
-      className={`min-h-10 shrink-0 border px-4 text-sm font-semibold ${
+      className={`min-h-10 shrink-0 snap-start border px-4 text-sm font-semibold ${
         active
           ? "border-ink bg-ink text-paper"
           : "border-rule bg-paper text-ink"

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
-import ThemeSwitcher from "@/components/ThemeSwitcher";
+import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
 import type { BitcoinSnapshot } from "@/lib/types";
 
 function formatDate(dateStr: string | null): string {
@@ -33,6 +33,33 @@ function formatNextBriefing(dateStr: string | null): string {
     month: "long",
   }).format(next);
   return `Next briefing ${day} at 07:00`;
+}
+
+/* Short forms for the mobile header, so one meta line fits a 360px screen. */
+function formatShortDate(dateStr: string | null): string {
+  const d = dateStr
+    ? new Date(`${dateStr}T12:00:00+05:00`)
+    : new Date();
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...(dateStr ? {} : { timeZone: "Asia/Karachi" }),
+  }).format(d);
+}
+
+function formatNextBriefingShort(dateStr: string | null): string {
+  const base = dateStr
+    ? new Date(`${dateStr}T12:00:00+05:00`)
+    : new Date();
+  const next = new Date(base.getTime() + 24 * 60 * 60 * 1000);
+  const day = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(next);
+  return `Next ${day}, 07:00`;
 }
 
 function formatPrice(price: number | null): string {
@@ -70,34 +97,38 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-paper">
-      {/* Compact mobile header */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 md:hidden">
-        <div className="min-w-0">
-          <p className="font-display text-[22px] font-black leading-none tracking-tight">
+      {/* Compact mobile header: two rows, nothing wraps. Row 1 is the
+          nameplate plus two 44px icon buttons. Row 2 is one short meta
+          line: date, next briefing, and the Archive link. */}
+      <div className="md:hidden">
+        <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-2">
+          <p className="font-display min-w-0 truncate text-[22px] font-black leading-none tracking-tight">
             Dev Pulse
           </p>
-          <p className="mt-1 text-xs text-steel">{formatDate(briefingDate)}</p>
-          <p className="mt-0.5 text-xs text-steel">
-            {formatNextBriefing(briefingDate)}
-          </p>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeCycleButton />
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={refreshing}
+              aria-label="Refresh briefing"
+              className="flex h-11 w-11 shrink-0 items-center justify-center border border-rule bg-paper text-ink disabled:opacity-50"
+            >
+              <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-h-11 items-center gap-2 overflow-hidden whitespace-nowrap px-4 text-xs text-steel">
+          <span className="shrink-0">{formatShortDate(briefingDate)}</span>
+          <span className="min-w-0 truncate">
+            {formatNextBriefingShort(briefingDate)}
+          </span>
           <Link
             href="/archive"
-            className="flex min-h-11 items-center px-2 text-sm font-semibold text-ink"
+            className="ml-auto flex min-h-11 shrink-0 items-center px-1 text-xs font-semibold text-ink"
           >
             Archive
           </Link>
-          <ThemeSwitcher />
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={refreshing}
-            aria-label="Refresh briefing"
-            className="flex h-11 min-w-11 shrink-0 items-center justify-center border border-rule bg-paper text-ink disabled:opacity-50"
-          >
-            <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-          </button>
         </div>
       </div>
 

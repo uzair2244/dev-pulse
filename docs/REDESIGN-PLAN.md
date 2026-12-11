@@ -99,3 +99,36 @@ src/app/icon.svg, a text file: a solid ink navy square, white DP in
 Fraunces style serif type, and a signal blue pulse line underneath.
 Checked at 16 and 32 pixels: the pulse line stays clear at 16, the
 letters read at 32. Next.js serves app/icon.svg automatically.
+
+## Mobile header fix, added 2026-12-12
+
+Uzair sent a phone screenshot: the mobile header squeezed the
+nameplate, two long date lines, the Archive link, the full three
+segment theme switcher, and the refresh button into one row, and the
+last category chips were cut off at the right edge. The desktop
+masthead was left exactly as it was.
+
+The mobile header is now two rows and nothing wraps. Row 1 is the
+Dev Pulse nameplate plus two 44px icon buttons: a theme button and
+refresh. The theme button cycles Light, then Dark, then Auto, showing
+a Sun, Moon, or Monitor icon for the current choice, and its label
+names the current theme and the next one. It shares the same
+localStorage key and the same logic as the desktop segmented
+switcher, and a window event keeps every mounted control in sync.
+Row 2 is one short meta line: short date, for example Sat, 12 Dec
+2026, then the next briefing, for example Next Sun 13 Dec, 07:00,
+and the Archive link. Widths were checked against the real Inter
+font files: the row measures about 291px on a 360px screen, 328px
+available, and the longest date variants still fit. The next
+briefing span truncates as a safety valve on screens under about
+320px.
+
+The category chip row now runs edge to edge with padding inside the
+scroll area, scroll snap on the chips, a hidden scrollbar, and a
+trailing spacer element so the last chip scrolls fully into view
+with room to spare in every browser. The active chip scrolls into
+view when the tab changes, scrolling the row only, never the page,
+and instantly under reduced motion.
+
+The html background already follows the paper token in both themes,
+verified in the built CSS, so no change was needed there.
