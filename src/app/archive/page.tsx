@@ -119,6 +119,12 @@ export default function ArchivePage() {
               Past briefings, newest first
             </p>
             <Link
+              href="/tools"
+              className="shrink-0 text-xs font-semibold text-ink"
+            >
+              Tools
+            </Link>
+            <Link
               href="/"
               className="shrink-0 text-xs font-semibold text-ink"
             >

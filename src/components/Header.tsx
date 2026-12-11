@@ -129,6 +129,12 @@ export default function Header({
           >
             Archive
           </Link>
+          <Link
+            href="/tools"
+            className="flex min-h-11 shrink-0 items-center px-1 text-xs font-semibold text-ink"
+          >
+            Tools
+          </Link>
         </div>
       </div>
 

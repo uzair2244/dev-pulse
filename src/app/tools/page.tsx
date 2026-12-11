@@ -95,6 +95,12 @@ export default function ToolsPage() {
               One AI tool a day, kept here
             </p>
             <Link
+              href="/archive"
+              className="shrink-0 text-xs font-semibold text-ink"
+            >
+              Archive
+            </Link>
+            <Link
               href="/"
               className="shrink-0 text-xs font-semibold text-ink"
             >
@@ -118,6 +124,12 @@ export default function ToolsPage() {
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <ThemeSwitcher />
+            <Link
+              href="/archive"
+              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
+            >
+              Archive
+            </Link>
             <Link
               href="/"
               className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
