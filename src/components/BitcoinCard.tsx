@@ -1,4 +1,5 @@
 import { Bitcoin } from "lucide-react";
+import BitcoinChart from "@/components/BitcoinChart";
 import type { BitcoinSnapshot } from "@/lib/types";
 
 function formatPrice(price: number | null): string {
@@ -80,6 +81,7 @@ export default function BitcoinCard({
           {bitcoin.summary}
         </p>
       )}
+      <BitcoinChart />
       <p className="mt-3 text-[13px] text-steel">
         Bitcoin only. No other crypto is covered in this briefing.
       </p>

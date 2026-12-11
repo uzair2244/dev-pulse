@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { RefreshCw } from "lucide-react";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 import type { BitcoinSnapshot } from "@/lib/types";
 
 function formatDate(dateStr: string | null): string {
@@ -7,6 +9,7 @@ function formatDate(dateStr: string | null): string {
       weekday: "long",
       day: "numeric",
       month: "long",
+      year: "numeric",
       timeZone: "Asia/Karachi",
     }).format(new Date());
   }
@@ -15,7 +18,21 @@ function formatDate(dateStr: string | null): string {
     weekday: "long",
     day: "numeric",
     month: "long",
+    year: "numeric",
   }).format(d);
+}
+
+function formatNextBriefing(dateStr: string | null): string {
+  const base = dateStr
+    ? new Date(`${dateStr}T12:00:00+05:00`)
+    : new Date();
+  const next = new Date(base.getTime() + 24 * 60 * 60 * 1000);
+  const day = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(next);
+  return `Next briefing ${day} at 07:00`;
 }
 
 function formatPrice(price: number | null): string {
@@ -54,22 +71,34 @@ export default function Header({
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-paper">
       {/* Compact mobile header */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 md:hidden">
-        <div>
+      <div className="flex items-center justify-between gap-2 px-4 py-3 md:hidden">
+        <div className="min-w-0">
           <p className="font-display text-[22px] font-black leading-none tracking-tight">
             Dev Pulse
           </p>
           <p className="mt-1 text-xs text-steel">{formatDate(briefingDate)}</p>
+          <p className="mt-0.5 text-xs text-steel">
+            {formatNextBriefing(briefingDate)}
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          aria-label="Refresh briefing"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center border border-rule bg-paper text-ink disabled:opacity-50"
-        >
-          <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/archive"
+            className="flex min-h-11 items-center px-2 text-sm font-semibold text-ink"
+          >
+            Archive
+          </Link>
+          <ThemeSwitcher />
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={refreshing}
+            aria-label="Refresh briefing"
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center border border-rule bg-paper text-ink disabled:opacity-50"
+          >
+            <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {/* Desktop masthead */}
@@ -83,16 +112,28 @@ export default function Header({
             <p className="font-display mt-2 text-lg italic text-steel">
               Good morning, Uzair
             </p>
+            <p className="mt-1 text-[13px] text-steel">
+              {formatNextBriefing(briefingDate)}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={refreshing}
-            className="flex min-h-11 shrink-0 items-center gap-2 border border-ink px-4 text-sm font-semibold text-ink disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-            Refresh
-          </button>
+          <div className="flex shrink-0 items-center gap-3">
+            <ThemeSwitcher />
+            <Link
+              href="/archive"
+              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold text-ink"
+            >
+              Archive
+            </Link>
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={refreshing}
+              className="flex min-h-11 shrink-0 items-center gap-2 border border-ink px-4 text-sm font-semibold text-ink disabled:opacity-50"
+            >
+              <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-0 border-t border-rule py-2 text-sm">

@@ -68,3 +68,34 @@ market panel with price, change, and summary, not as a hero stat card.
 Numbered markers, all caps eyebrow labels, middle dot meta strings,
 and arrows on links were all cut in review. Sections use plain
 sentence case headings and a plain index list with story counts.
+
+## Dark theme, added 2026-12-12
+
+The dark theme keeps the same morning wire identity, on deep ink
+navy instead of paper white. It is not the old near black glass look:
+no gradients, no glass, no aurora. Light, Dark, and Auto choices,
+stored under dev-pulse-theme in localStorage, default Auto, which
+follows the system setting. A small inline script in layout.tsx reads
+the stored choice before paint so the page never flashes the wrong
+theme, and a segmented Light, Dark, Auto switcher sits in the desktop
+masthead and the compact mobile header.
+
+Dark tokens: background deep ink navy #0B1A2E, surface #10233F,
+paper text #F2EFE7, signal blue lightened to #6B8FF2 for contrast,
+pulse red #FF6B5E for down moves, market green #3DBB7F for up moves,
+Bitcoin orange #F7931A only inside the Bitcoin panel, secondary
+text #A8B2C0, hairline rules #22354A. Light tokens are unchanged.
+
+Implementation: every component uses the semantic colour tokens, so
+the dark theme is a single .dark override of those token values in
+globals.css. No dark: classes are needed. Keyboard focus stays
+visible and reduced motion is respected in both themes.
+
+## Favicon, added 2026-12-12
+
+src/app/favicon.ico is binary and cannot travel with the snapshot
+push, so it never reached the live site. The mark now lives in
+src/app/icon.svg, a text file: a solid ink navy square, white DP in
+Fraunces style serif type, and a signal blue pulse line underneath.
+Checked at 16 and 32 pixels: the pulse line stays clear at 16, the
+letters read at 32. Next.js serves app/icon.svg automatically.

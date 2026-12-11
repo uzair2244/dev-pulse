@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronDown, Link2 } from "lucide-react";
 import type { BriefingItem } from "@/lib/types";
 
 export default function BriefingCard({
@@ -12,6 +12,32 @@ export default function BriefingCard({
   lead?: boolean;
 }) {
   const [open, setOpen] = useState(lead);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const copyLink = async () => {
+    const url = item.source_url;
+    if (!url || url === "#") return;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = url;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* Clipboard unavailable: leave the button unchanged. */
+      }
+      document.body.removeChild(area);
+    }
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <article className="border-t border-rule pt-4 first:border-t-0 first:pt-0">
@@ -49,14 +75,25 @@ export default function BriefingCard({
         )}
       </div>
       {item.source_url && item.source_url !== "#" && (
-        <a
-          href={item.source_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wire-link mt-3 inline-block min-h-10 text-sm font-medium leading-10"
-        >
-          Read the source
-        </a>
+        <span className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <a
+            href={item.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="wire-link inline-block min-h-10 text-sm font-medium leading-10"
+          >
+            Read the source
+          </a>
+          <button
+            type="button"
+            onClick={copyLink}
+            aria-live="polite"
+            className="flex min-h-10 items-center gap-1.5 text-sm font-medium text-steel"
+          >
+            <Link2 size={15} aria-hidden="true" />
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </span>
       )}
     </article>
   );

@@ -84,6 +84,15 @@ function Feed() {
     );
   }, [data, active]);
 
+  const freelanceFirst = useMemo(() => {
+    if (!data?.briefing || active !== "all") return null;
+    return data.grouped["Freelance Market"]?.[0] ?? null;
+  }, [data, active]);
+
+  const bitcoinPrice =
+    data?.briefing?.bitcoin?.price_usd ?? null;
+  const bitcoinChange = data?.briefing?.bitcoin?.change_24h ?? null;
+
   const sections: Array<{ category: Category; items: BriefingItem[] }> =
     useMemo(() => {
       if (!data) return [];
@@ -239,6 +248,89 @@ function Feed() {
                     bitcoin={data.briefing.bitcoin}
                     isSample={data.isSample}
                   />
+                </div>
+              )}
+
+              {/* Today in one minute, all sections view only */}
+              {active === "all" && (lead || freelanceFirst || bitcoinPrice !== null) && (
+                <div className="mb-8 border border-rule">
+                  <p className="font-display border-b border-rule px-4 py-2.5 text-base font-bold">
+                    Today in one minute
+                  </p>
+                  <ul>
+                    {lead && (
+                      <li className="border-b border-rule px-4 py-3 last:border-b-0">
+                        <span className="mr-2 text-[13px] font-semibold text-signal">
+                          Top AI story
+                        </span>
+                        {lead.source_url && lead.source_url !== "#" ? (
+                          <a
+                            href={lead.source_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="wire-link text-[15px] font-medium"
+                          >
+                            {lead.title}
+                          </a>
+                        ) : (
+                          <span className="text-[15px] font-medium">
+                            {lead.title}
+                          </span>
+                        )}
+                      </li>
+                    )}
+                    {bitcoinPrice !== null && (
+                      <li className="border-b border-rule px-4 py-3 last:border-b-0">
+                        <span className="mr-2 text-[13px] font-semibold text-signal">
+                          Bitcoin
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setTab("Bitcoin Only")}
+                          className="text-left text-[15px] font-medium"
+                        >
+                          <span className="tnum">
+                            {new Intl.NumberFormat("en-US", {
+                              style: "currency",
+                              currency: "USD",
+                              maximumFractionDigits: 0,
+                            }).format(bitcoinPrice)}
+                          </span>
+                          {bitcoinChange !== null && (
+                            <span
+                              className={
+                                bitcoinChange >= 0 ? "text-market" : "text-pulse"
+                              }
+                            >
+                              {`, ${bitcoinChange >= 0 ? "up" : "down"} ${Math.abs(bitcoinChange).toFixed(1)} percent in 24 hours`}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    )}
+                    {freelanceFirst && (
+                      <li className="border-b border-rule px-4 py-3 last:border-b-0">
+                        <span className="mr-2 text-[13px] font-semibold text-signal">
+                          Freelance
+                        </span>
+                        {freelanceFirst.source_url &&
+                        freelanceFirst.source_url !== "#" ? (
+                          <a
+                            href={freelanceFirst.source_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="wire-link text-[15px] font-medium"
+                          >
+                            {freelanceFirst.title}
+                          </a>
+                        ) : (
+                          <span className="text-[15px] font-medium">
+                            {freelanceFirst.title}
+                          </span>
+                        )}
+                      </li>
+                    )}
+                  </ul>
                 </div>
               )}
 

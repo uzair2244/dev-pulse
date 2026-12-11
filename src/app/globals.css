@@ -14,13 +14,31 @@
   --font-display: var(--font-display);
 }
 
+/*
+ * Dark theme: the same editorial morning wire, on deep ink navy.
+ * Every component uses the semantic tokens above, so overriding the
+ * token values under .dark recolours the whole page with no extra
+ * dark: classes. Light tokens stay exactly as they were.
+ */
+.dark {
+  --color-paper: #0b1a2e;
+  --color-ink: #f2efe7;
+  --color-signal: #6b8ff2;
+  --color-pulse: #ff6b5e;
+  --color-market: #3dbb7f;
+  --color-bitcoin: #f7931a;
+  --color-steel: #a8b2c0;
+  --color-rule: #22354a;
+  --color-wash: #10233f;
+}
+
 html {
-  background-color: #ffffff;
+  background-color: var(--color-paper);
 }
 
 body {
-  background-color: #ffffff;
-  color: #10233f;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -28,12 +46,12 @@ body {
 }
 
 ::selection {
-  background: rgba(27, 79, 224, 0.18);
-  color: #10233f;
+  background: color-mix(in oklab, var(--color-signal) 25%, transparent);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid #1b4fe0;
+  outline: 2px solid var(--color-signal);
   outline-offset: 2px;
 }
 
@@ -42,14 +60,14 @@ body {
 }
 
 .wire-link {
-  color: #1b4fe0;
+  color: var(--color-signal);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
 
 .wire-link:hover {
-  color: #10233f;
+  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
