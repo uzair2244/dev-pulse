@@ -13,6 +13,7 @@ export default function ProfilePage() {
   const [auth, setAuth] = useState<AuthState | null>(null);
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -105,17 +106,46 @@ export default function ProfilePage() {
                 </div>
               </dl>
 
-              <button
-                type="button"
-                onClick={signOut}
-                disabled={signingOut}
-                className="mt-6 flex min-h-12 items-center gap-2 border border-ink px-6 text-sm font-semibold disabled:opacity-60"
-              >
-                {signingOut && (
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                )}
-                Sign out
-              </button>
+              {confirming ? (
+                <div className="mt-6 border border-rule p-4">
+                  <p className="text-[15px] font-medium">
+                    Sign out of Dev Pulse?
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-steel">
+                    Your topics stay saved. You can sign back in any time
+                    with the same email.
+                  </p>
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirming(false)}
+                      disabled={signingOut}
+                      className="flex min-h-12 items-center border border-ink px-6 text-sm font-semibold disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={signOut}
+                      disabled={signingOut}
+                      className="flex min-h-12 items-center gap-2 bg-signal px-6 text-sm font-semibold text-paper disabled:opacity-60"
+                    >
+                      {signingOut && (
+                        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                      )}
+                      Yes, sign out
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirming(true)}
+                  className="mt-6 flex min-h-12 items-center gap-2 border border-ink px-6 text-sm font-semibold"
+                >
+                  Sign out
+                </button>
+              )}
             </div>
           )}
         </div>
