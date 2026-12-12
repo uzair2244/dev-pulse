@@ -67,8 +67,8 @@ export default function ProfilePage() {
           ) : !auth ? (
             <div className="mt-8 border border-rule p-5">
               <p className="text-[15px] leading-relaxed">
-                You are not signed in. The full briefing stays free to
-                read, and signing in lets you filter it to your topics.
+                You are not signed in. Sign in to read your briefing and
+                manage your topics.
               </p>
               <Link
                 href="/login"

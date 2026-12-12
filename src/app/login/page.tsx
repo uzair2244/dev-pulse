@@ -30,7 +30,7 @@ function LoginForm() {
     event.preventDefault();
     const supabase = createClient();
     if (!supabase) {
-      setMessage("Sign in is not connected yet. The briefing is still free to read.");
+      setMessage("Sign in is not connected yet. Please try again shortly.");
       return;
     }
     setStatus("sending");
@@ -52,7 +52,7 @@ function LoginForm() {
   async function signInWithGoogle() {
     const supabase = createClient();
     if (!supabase) {
-      setMessage("Sign in is not connected yet. The briefing is still free to read.");
+      setMessage("Sign in is not connected yet. Please try again shortly.");
       return;
     }
     setStatus("google");
@@ -85,8 +85,8 @@ function LoginForm() {
             Sign in to Dev Pulse
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-steel">
-            Reading stays free without an account. Sign in only if you
-            want the briefing filtered to the topics you care about.
+            Your morning briefing, filtered to the topics you care
+            about. Sign in to read it.
           </p>
 
           {signedInEmail ? (

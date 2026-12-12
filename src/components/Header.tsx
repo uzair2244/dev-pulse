@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
 import AuthButton from "@/components/AuthButton";
+import Greeting from "@/components/Greeting";
 import type { BitcoinSnapshot } from "@/lib/types";
 
 function formatDate(dateStr: string | null): string {
@@ -149,7 +150,7 @@ export default function Header({
               Dev Pulse
             </p>
             <p className="font-display mt-2 text-lg italic text-steel">
-              Good morning, Uzair
+              <Greeting />
             </p>
             <p className="mt-1 text-[13px] text-steel">
               {formatNextBriefing(briefingDate)}

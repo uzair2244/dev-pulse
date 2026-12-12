@@ -151,8 +151,7 @@ export default function OnboardingPage() {
           ) : signedIn === false ? (
             <div className="mt-8 border border-rule p-5">
               <p className="text-[15px] leading-relaxed">
-                Sign in first, then choose your topics. Reading the full
-                briefing stays free either way.
+                Sign in first, then choose your topics.
               </p>
               <Link
                 href="/login"
