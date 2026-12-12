@@ -1,9 +1,7 @@
 "use client";
 
 import { Bitcoin, Briefcase, Home, Layers, Sparkles } from "lucide-react";
-import type { Category } from "@/lib/types";
-
-export type TabId = "all" | Category;
+export type TabId = string;
 
 const TABS: Array<{ id: TabId; label: string; icon: typeof Home }> = [
   { id: "all", label: "Home", icon: Home },

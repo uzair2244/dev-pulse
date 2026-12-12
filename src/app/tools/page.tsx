@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Lock, Search } from "lucide-react";
 import ToolOfDayCard from "@/components/ToolOfDayCard";
-import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
+import PageHeader from "@/components/PageHeader";
 import { fetchHistory, type HistoryBriefing } from "@/lib/history";
 import type { ToolOfDay } from "@/lib/types";
 
@@ -76,69 +76,13 @@ export default function ToolsPage() {
 
   return (
     <div className="min-h-dvh bg-paper text-ink">
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper">
-        {/* Compact mobile header, same two row pattern as the archive page */}
-        <div className="md:hidden">
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-            <Link
-              href="/"
-              className="font-display min-w-0 truncate text-[22px] font-black leading-none tracking-tight"
-            >
-              Dev Pulse
-            </Link>
-            <div className="flex shrink-0 items-center gap-2">
-              <ThemeCycleButton />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 px-4 pb-2.5">
-            <p className="min-w-0 truncate text-xs text-steel">
-              One AI tool a day, kept here
-            </p>
-            <Link
-              href="/archive"
-              className="shrink-0 text-xs font-semibold text-ink"
-            >
-              Archive
-            </Link>
-            <Link
-              href="/"
-              className="shrink-0 text-xs font-semibold text-ink"
-            >
-              Back to today
-            </Link>
-          </div>
-        </div>
-
-        {/* Desktop header */}
-        <div className="mx-auto hidden w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 md:flex">
-          <div className="min-w-0">
-            <Link
-              href="/"
-              className="font-display text-[22px] font-black leading-none tracking-tight"
-            >
-              Dev Pulse
-            </Link>
-            <p className="mt-1 text-xs text-steel">
-              One AI tool a day, kept here
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <ThemeSwitcher />
-            <Link
-              href="/archive"
-              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
-            >
-              Archive
-            </Link>
-            <Link
-              href="/"
-              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
-            >
-              Back to today
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        subtitle="One AI tool a day, kept here"
+        links={[
+          { href: "/archive", label: "Archive" },
+          { href: "/", label: "Back to today" },
+        ]}
+      />
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 md:pt-8">
         <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight sm:text-4xl">

@@ -1,6 +1,5 @@
 "use client";
 
-import type { Category } from "@/lib/types";
 import { categoryMeta } from "@/lib/categories";
 
 export default function CategoryChip({
@@ -8,9 +7,9 @@ export default function CategoryChip({
   active,
   onSelect,
 }: {
-  category: Category | "all";
+  category: string;
   active: boolean;
-  onSelect: (category: Category | "all") => void;
+  onSelect: (category: string) => void;
 }) {
   const label = category === "all" ? "All" : categoryMeta(category).short;
   return (

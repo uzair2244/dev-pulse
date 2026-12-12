@@ -5,10 +5,10 @@ import type {
   Briefing,
   BriefingItem,
   BriefingResponse,
-  Category,
   ToolOfDay,
+  Topic,
 } from "@/lib/types";
-import { CATEGORIES } from "@/lib/types";
+import { FALLBACK_TOPICS, sortCategories } from "@/lib/categories";
 
 interface BriefingRow {
   id: string;
@@ -61,6 +61,7 @@ export async function GET(): Promise<NextResponse<BriefingResponse>> {
       briefing: null,
       items: [],
       grouped: {},
+      topics: FALLBACK_TOPICS,
     };
     return NextResponse.json(empty);
   }
@@ -97,16 +98,24 @@ export async function GET(): Promise<NextResponse<BriefingResponse>> {
       briefing,
       items: [],
       grouped: {},
+      topics: FALLBACK_TOPICS,
     };
     return NextResponse.json(empty);
   }
 
-  const items: BriefingItem[] = (itemRows as ItemRow[])
-    .filter((r) => (CATEGORIES as readonly string[]).includes(r.category))
-    .map((r) => ({
+  const { data: topicRows } = await supabase
+    .from("topics")
+    .select("id, slug, name, tagline, sort_order, is_core")
+    .order("sort_order", { ascending: true });
+  const topics =
+    topicRows && topicRows.length > 0
+      ? (topicRows as Topic[])
+      : FALLBACK_TOPICS;
+
+  const items: BriefingItem[] = (itemRows as ItemRow[]).map((r) => ({
       id: r.id,
       briefing_id: r.briefing_id,
-      category: r.category as Category,
+      category: r.category,
       title: r.title,
       summary: r.summary,
       why_it_matters: r.why_it_matters,
@@ -117,10 +126,11 @@ export async function GET(): Promise<NextResponse<BriefingResponse>> {
     }));
 
   const grouped: BriefingResponse["grouped"] = {};
-  for (const it of items) {
-    const list = grouped[it.category] ?? [];
-    list.push(it);
-    grouped[it.category] = list;
+  for (const category of sortCategories(
+    [...new Set(items.map((it) => it.category))],
+    topics
+  )) {
+    grouped[category] = items.filter((it) => it.category === category);
   }
 
   return NextResponse.json({
@@ -129,5 +139,6 @@ export async function GET(): Promise<NextResponse<BriefingResponse>> {
     briefing,
     items,
     grouped,
+    topics,
   });
 }

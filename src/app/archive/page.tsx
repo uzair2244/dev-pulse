@@ -4,10 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search } from "lucide-react";
 import BriefingCard from "@/components/BriefingCard";
-import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
+import PageHeader from "@/components/PageHeader";
 import { fetchHistory, type HistoryBriefing } from "@/lib/history";
-import { CATEGORIES, type BriefingItem } from "@/lib/types";
-import { categoryMeta } from "@/lib/categories";
+import type { BriefingItem } from "@/lib/types";
+import { categoryMeta, sortCategories } from "@/lib/categories";
 
 function formatLongDate(dateStr: string): string {
   const d = new Date(`${dateStr}T12:00:00+05:00`);
@@ -49,10 +49,11 @@ function matches(item: BriefingItem, query: string): boolean {
 }
 
 function groupItems(items: BriefingItem[]) {
-  return CATEGORIES.map((category) => ({
+  const categories = sortCategories([...new Set(items.map((i) => i.category))]);
+  return categories.map((category) => ({
     category,
     items: items.filter((i) => i.category === category),
-  })).filter((g) => g.items.length > 0);
+  }));
 }
 
 export default function ArchivePage() {
@@ -100,69 +101,13 @@ export default function ArchivePage() {
 
   return (
     <div className="min-h-dvh bg-paper text-ink">
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper">
-        {/* Compact mobile header, same two row pattern as the home page */}
-        <div className="md:hidden">
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-            <Link
-              href="/"
-              className="font-display min-w-0 truncate text-[22px] font-black leading-none tracking-tight"
-            >
-              Dev Pulse
-            </Link>
-            <div className="flex shrink-0 items-center gap-2">
-              <ThemeCycleButton />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 px-4 pb-2.5">
-            <p className="min-w-0 truncate text-xs text-steel">
-              Past briefings, newest first
-            </p>
-            <Link
-              href="/tools"
-              className="shrink-0 text-xs font-semibold text-ink"
-            >
-              Tools
-            </Link>
-            <Link
-              href="/"
-              className="shrink-0 text-xs font-semibold text-ink"
-            >
-              Back to today
-            </Link>
-          </div>
-        </div>
-
-        {/* Desktop header */}
-        <div className="mx-auto hidden w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 md:flex">
-          <div className="min-w-0">
-            <Link
-              href="/"
-              className="font-display text-[22px] font-black leading-none tracking-tight"
-            >
-              Dev Pulse
-            </Link>
-            <p className="mt-1 text-xs text-steel">
-              Past briefings, newest first
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <ThemeSwitcher />
-            <Link
-              href="/tools"
-              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
-            >
-              Tools
-            </Link>
-            <Link
-              href="/"
-              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
-            >
-              Back to today
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        subtitle="Past briefings, newest first"
+        links={[
+          { href: "/tools", label: "Tools" },
+          { href: "/", label: "Back to today" },
+        ]}
+      />
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 md:pt-8">
         <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight sm:text-4xl">

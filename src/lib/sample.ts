@@ -1,4 +1,5 @@
 import type { Briefing, BriefingItem, BriefingResponse } from "./types";
+import { FALLBACK_TOPICS } from "./categories";
 
 function todayInKarachi(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -165,5 +166,5 @@ export function getSampleBriefing(): BriefingResponse {
     grouped[it.category] = list;
   }
 
-  return { source: "sample", isSample: true, briefing, items, grouped };
+  return { source: "sample", isSample: true, briefing, items, grouped, topics: FALLBACK_TOPICS };
 }

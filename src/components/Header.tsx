@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
+import AuthButton from "@/components/AuthButton";
 import type { BitcoinSnapshot } from "@/lib/types";
 
 function formatDate(dateStr: string | null): string {
@@ -107,6 +108,7 @@ export default function Header({
           </p>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeCycleButton />
+            <AuthButton variant="mobile" />
             <button
               type="button"
               onClick={onRefresh}
@@ -167,6 +169,7 @@ export default function Header({
             >
               Tools
             </Link>
+            <AuthButton variant="desktop" />
             <button
               type="button"
               onClick={onRefresh}

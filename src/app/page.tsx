@@ -9,25 +9,23 @@ import CategoryChip from "@/components/CategoryChip";
 import BriefingCard from "@/components/BriefingCard";
 import BitcoinCard from "@/components/BitcoinCard";
 import ToolOfDayCard from "@/components/ToolOfDayCard";
-import { CATEGORIES, type BriefingItem, type BriefingResponse, type Category } from "@/lib/types";
-import { categoryMeta } from "@/lib/categories";
+import {
+  CORE_CATEGORIES,
+  type BriefingItem,
+  type BriefingResponse,
+} from "@/lib/types";
+import {
+  CATEGORY_BY_SLUG,
+  SLUG_BY_CATEGORY,
+  categoryMeta,
+  sortCategories,
+} from "@/lib/categories";
+import { loadAuthState, type AuthState } from "@/lib/auth";
+import Link from "next/link";
 
 const SLUGS: Record<string, TabId> = {
   all: "all",
-  "ai-tools": "AI Tools Trending",
-  bitcoin: "Bitcoin Only",
-  freelance: "Freelance Market",
-  stack: "React Next.js TypeScript Stack",
-  agents: "AI Agents and Workflow Automation",
-};
-
-const SLUG_BY_TAB: Record<TabId, string> = {
-  all: "all",
-  "AI Tools Trending": "ai-tools",
-  "Bitcoin Only": "bitcoin",
-  "Freelance Market": "freelance",
-  "React Next.js TypeScript Stack": "stack",
-  "AI Agents and Workflow Automation": "agents",
+  ...CATEGORY_BY_SLUG,
 };
 
 function Feed() {
@@ -38,6 +36,7 @@ function Feed() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [auth, setAuth] = useState<AuthState | null>(null);
   const chipRowRef = useRef<HTMLDivElement>(null);
 
   const active: TabId = useMemo(() => {
@@ -95,11 +94,25 @@ function Feed() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    let mounted = true;
+    loadAuthState()
+      .then((state) => {
+        if (mounted) setAuth(state);
+      })
+      .catch(() => {
+        if (mounted) setAuth(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const setTab = useCallback(
     (tab: TabId) => {
       const params = new URLSearchParams(searchParams.toString());
       if (tab === "all") params.delete("category");
-      else params.set("category", SLUG_BY_TAB[tab]);
+      else params.set("category", SLUG_BY_CATEGORY[tab] ?? "all");
       const query = params.toString();
       router.replace(query ? `${pathname}?${query}` : pathname, {
         scroll: false,
@@ -108,33 +121,64 @@ function Feed() {
     [pathname, router, searchParams]
   );
 
+  const personalised = Boolean(auth && auth.interests.length > 0);
+
+  const visibleCategories = useMemo<string[]>(() => {
+    if (!personalised || !auth) return [...CORE_CATEGORIES];
+    return sortCategories(
+      [...new Set([...auth.interests, "Bitcoin Only"])],
+      data?.topics
+    );
+  }, [auth, data?.topics, personalised]);
+
+  const visibleItems = useMemo(() => {
+    if (!data) return [];
+    if (!personalised) {
+      return data.items.filter((item) =>
+        (CORE_CATEGORIES as readonly string[]).includes(item.category)
+      );
+    }
+    return data.items.filter((item) =>
+      visibleCategories.includes(item.category)
+    );
+  }, [data, personalised, visibleCategories]);
+
+  const chipCategories = useMemo<string[]>(() => {
+    if (active === "all" || visibleCategories.includes(active)) {
+      return visibleCategories;
+    }
+    return sortCategories([...visibleCategories, active], data?.topics);
+  }, [active, data?.topics, visibleCategories]);
+
   const lead = useMemo(() => {
     if (!data?.briefing || active !== "all") return null;
-    return (
-      data.grouped["AI Tools Trending"]?.[0] ?? data.items[0] ?? null
-    );
-  }, [data, active]);
+    if (visibleCategories.includes("AI Tools Trending")) {
+      return data.grouped["AI Tools Trending"]?.[0] ?? visibleItems[0] ?? null;
+    }
+    return visibleItems[0] ?? null;
+  }, [data, active, visibleCategories, visibleItems]);
 
   const freelanceFirst = useMemo(() => {
     if (!data?.briefing || active !== "all") return null;
+    if (!visibleCategories.includes("Freelance Market")) return null;
     return data.grouped["Freelance Market"]?.[0] ?? null;
-  }, [data, active]);
+  }, [data, active, visibleCategories]);
 
   const bitcoinPrice =
     data?.briefing?.bitcoin?.price_usd ?? null;
   const bitcoinChange = data?.briefing?.bitcoin?.change_24h ?? null;
 
-  const sections: Array<{ category: Category; items: BriefingItem[] }> =
+  const sections: Array<{ category: string; items: BriefingItem[] }> =
     useMemo(() => {
       if (!data) return [];
-      const cats = active === "all" ? CATEGORIES : [active as Category];
+      const cats = active === "all" ? visibleCategories : [active];
       return cats.map((category) => ({
         category,
         items: (data.grouped[category] ?? []).filter(
           (item) => item.id !== lead?.id
         ),
       }));
-    }, [data, active, lead]);
+    }, [data, active, lead, visibleCategories]);
 
   const showBitcoinMobile =
     (active === "all" || active === "Bitcoin Only") && data?.briefing;
@@ -150,7 +194,7 @@ function Feed() {
         onRefresh={() => load(true)}
         refreshing={refreshing}
         bitcoin={data?.briefing?.bitcoin ?? null}
-        itemCount={data?.items.length ?? 0}
+        itemCount={visibleItems.length}
         sourceLabel={sourceLabel}
       />
 
@@ -214,11 +258,17 @@ function Feed() {
                       >
                         All sections
                         <span className="text-[13px] text-steel">
-                          {data.items.length}
+                          {visibleItems.length}
                         </span>
                       </button>
                     </li>
-                    {CATEGORIES.map((cat) => {
+                    {visibleCategories
+                      .filter(
+                        (cat) =>
+                          categoryMeta(cat).isCore ||
+                          (data.grouped[cat]?.length ?? 0) > 0
+                      )
+                      .map((cat) => {
                       const count = data.grouped[cat]?.length ?? 0;
                       const isActive = active === cat;
                       return (
@@ -251,6 +301,28 @@ function Feed() {
 
             {/* Main area */}
             <div className="min-w-0">
+              {auth && (
+                <p className="mb-6 border border-rule bg-wash px-4 py-3 text-sm leading-relaxed">
+                  {personalised ? (
+                    <>
+                      Your briefing is filtered to your topics:{" "}
+                      {auth.interests.join(", ")}. Bitcoin and the tool
+                      of the day stay in for everyone.{" "}
+                      <Link href="/onboarding" className="wire-link font-medium">
+                        Edit your topics
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      You are signed in. Pick your topics and this feed
+                      will filter itself to them.{" "}
+                      <Link href="/onboarding" className="wire-link font-medium">
+                        Choose your topics
+                      </Link>
+                    </>
+                  )}
+                </p>
+              )}
               {/* Category chips, mobile only. The row runs edge to edge
                   with padding inside the scroll area, so the last chip
                   scrolls fully into view with room to spare. */}
@@ -265,7 +337,7 @@ function Feed() {
                   active={active === "all"}
                   onSelect={setTab}
                 />
-                {CATEGORIES.map((cat) => (
+                {chipCategories.map((cat) => (
                   <CategoryChip
                     key={cat}
                     category={cat}
@@ -301,7 +373,9 @@ function Feed() {
                     {lead && (
                       <li className="border-b border-rule px-4 py-3 last:border-b-0">
                         <span className="mr-2 text-[13px] font-semibold text-signal">
-                          Top AI story
+                          {lead.category === "AI Tools Trending"
+                            ? "Top AI story"
+                            : `${categoryMeta(lead.category).short} story`}
                         </span>
                         {lead.source_url && lead.source_url !== "#" ? (
                           <a

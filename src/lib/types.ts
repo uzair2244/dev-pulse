@@ -1,4 +1,4 @@
-export const CATEGORIES = [
+export const CORE_CATEGORIES = [
   "AI Tools Trending",
   "Bitcoin Only",
   "Freelance Market",
@@ -6,12 +6,36 @@ export const CATEGORIES = [
   "AI Agents and Workflow Automation",
 ] as const;
 
+export const CATEGORIES = [
+  ...CORE_CATEGORIES,
+  "DevOps and Cloud",
+  "Mobile Development",
+  "UI and UX Design",
+  "Remote Jobs",
+] as const;
+
 export type Category = (typeof CATEGORIES)[number];
+
+export interface Topic {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  sort_order: number;
+  is_core: boolean;
+}
+
+export interface Profile {
+  id: string;
+  email: string | null;
+  plan: "free" | "pro";
+  created_at?: string;
+}
 
 export interface BriefingItem {
   id: string;
   briefing_id: string;
-  category: Category;
+  category: string;
   title: string;
   summary: string;
   why_it_matters: string;
@@ -54,7 +78,8 @@ export interface BriefingResponse {
   isSample: boolean;
   briefing: Briefing | null;
   items: BriefingItem[];
-  grouped: Partial<Record<Category, BriefingItem[]>>;
+  grouped: Record<string, BriefingItem[]>;
+  topics: Topic[];
 }
 
 export interface SeedBriefingJson {
@@ -63,7 +88,7 @@ export interface SeedBriefingJson {
   bitcoin: BitcoinSnapshot;
   tool_of_day?: ToolOfDay;
   items: Array<{
-    category: Category;
+    category: string;
     title: string;
     summary: string;
     why_it_matters: string;

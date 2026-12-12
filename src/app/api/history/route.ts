@@ -1,11 +1,6 @@
 import { NextResponse, connection } from "next/server";
 import { getServerSupabase, isSupabaseConfigured } from "@/lib/supabase";
-import type {
-  BriefingItem,
-  Category,
-  ToolOfDay,
-} from "@/lib/types";
-import { CATEGORIES } from "@/lib/types";
+import type { BriefingItem, ToolOfDay } from "@/lib/types";
 import type { HistoryBriefing, HistoryResponse } from "@/lib/history";
 
 interface BriefingRow {
@@ -87,11 +82,10 @@ export async function GET(): Promise<NextResponse<HistoryResponse>> {
   const itemsByBriefing = new Map<string, BriefingItem[]>();
   if (!itemError && itemRows) {
     for (const r of itemRows as ItemRow[]) {
-      if (!(CATEGORIES as readonly string[]).includes(r.category)) continue;
       const item: BriefingItem = {
         id: r.id,
         briefing_id: r.briefing_id,
-        category: r.category as Category,
+        category: r.category,
         title: r.title,
         summary: r.summary,
         why_it_matters: r.why_it_matters,
@@ -108,7 +102,7 @@ export async function GET(): Promise<NextResponse<HistoryResponse>> {
 
   const briefings: HistoryBriefing[] = rows.map((row) => {
     const items = itemsByBriefing.get(row.id) ?? [];
-    const counts: Partial<Record<Category, number>> = {};
+    const counts: Record<string, number> = {};
     for (const item of items) {
       counts[item.category] = (counts[item.category] ?? 0) + 1;
     }

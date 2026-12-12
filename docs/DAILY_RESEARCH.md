@@ -98,3 +98,44 @@ node scripts/seed.mjs scripts/briefing-YYYY-MM-DD.json
 5. Never repeat a tool of the day from a past briefing.
 6. Never list several tools in one briefing.
 7. Never invent a tool capability, feature, or price.
+8. Never research per user. Research per topic, and only topics
+   with subscribers beyond the 5 core topics.
+
+## Per topic research, in phases
+
+Research scales with topics, never with users. One research pass per
+topic serves every user who picked that topic, whether that is one
+user or one thousand.
+
+Rules:
+
+1. Before researching, read the topics table and the user_topics
+   table in Supabase. Work out which topics have at least one
+   subscriber.
+2. Always research the 5 core topics: AI Tools Trending, Bitcoin
+   Only, Freelance Market, React Next.js TypeScript Stack, and AI
+   Agents and Workflow Automation. Anonymous visitors read these,
+   so they are researched every day even with no subscribers.
+3. Research a non core topic only when at least one user picked it.
+   The non core topics are DevOps and Cloud, Mobile Development,
+   UI and UX Design, and Remote Jobs. A topic nobody picked costs
+   nothing that day and is skipped without comment.
+4. Research 2 to 3 fresh items per researched topic, with the same
+   freshness and source rules as the core prompt above. Tag every
+   item with the exact topic name as its category, character for
+   character, so the feed grouping and the interest filter match.
+5. Dedup against the previous briefing and across topics. The same
+   source link appears once in a briefing, under its best fitting
+   topic, even if it could sit in two topics.
+6. Bitcoin Only stays Bitcoin only, with the verified price and
+   24 hour change, exactly as the core prompt says. No other crypto,
+   token, or coin enters through any topic.
+7. The tool of the day stays global, one per briefing, under the
+   tool of the day rules above. It is never per user and never
+   repeats a past tool.
+8. Phases as users grow: phase one is the 5 core topics plus any
+   non core topic with a subscriber. Add a new topic to the topics
+   table only when real users ask for it, then it joins the same
+   rules. Never research per user, and never write a per user
+   summary. Personalisation is the topic selection, assembled when
+   the user opens the app.
