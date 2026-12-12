@@ -64,6 +64,14 @@ export async function updateSession(request: NextRequest) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
+    /* Remember where the visitor was going, so sign in returns
+       them there instead of dropping them on a default page. */
+    if (path !== "/") {
+      loginUrl.searchParams.set(
+        "next",
+        `${path}${request.nextUrl.search}`
+      );
+    }
     return withSessionCookies(NextResponse.redirect(loginUrl));
   }
 

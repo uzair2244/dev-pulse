@@ -184,3 +184,35 @@ create trigger on_auth_user_created_dev_pulse
 insert into public.profiles (id, email)
 select id, email from auth.users
 on conflict (id) do nothing;
+
+-- Free plan topic limit, enforced in the database, not only in the UI.
+-- Pro users are unlimited. Onboarding saves by deleting then inserting,
+-- so the per row count check never blocks a valid save of 3 or fewer.
+create or replace function public.enforce_topic_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  user_plan text;
+  pick_count int;
+begin
+  select plan into user_plan from public.profiles where id = new.user_id;
+  if coalesce(user_plan, 'free') = 'pro' then
+    return new;
+  end if;
+  select count(*) into pick_count
+  from public.user_topics
+  where user_id = new.user_id;
+  if pick_count >= 3 then
+    raise exception 'Free plan allows up to 3 topics';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists user_topics_limit on public.user_topics;
+create trigger user_topics_limit
+before insert on public.user_topics
+for each row execute function public.enforce_topic_limit();

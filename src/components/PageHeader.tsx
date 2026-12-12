@@ -1,12 +1,23 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AuthButton from "@/components/AuthButton";
 import ThemeSwitcher, { ThemeCycleButton } from "@/components/ThemeSwitcher";
+import { createClient } from "@/lib/supabase/client";
 
 export interface PageHeaderLink {
   href: string;
   label: string;
 }
 
+/*
+ * Shared page header. The nav links and account menu belong to
+ * signed in users only. Signed out, and while the session is
+ * still loading, the header shows just the nameplate and the
+ * theme control, so the login page never offers menu items that
+ * would bounce the visitor straight back to login.
+ */
 export default function PageHeader({
   subtitle,
   links,
@@ -14,6 +25,31 @@ export default function PageHeader({
   subtitle: string;
   links: PageHeaderLink[];
 }) {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) {
+      setSignedIn(false);
+      return;
+    }
+    let mounted = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (mounted) setSignedIn(Boolean(data.user));
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session?.user));
+    });
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const showMenu = signedIn === true;
+
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-paper">
       <div className="md:hidden">
@@ -26,20 +62,21 @@ export default function PageHeader({
           </Link>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeCycleButton />
-            <AuthButton variant="mobile" />
+            {showMenu && <AuthButton variant="mobile" />}
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 px-4 pb-2.5">
           <p className="min-w-0 truncate text-xs text-steel">{subtitle}</p>
-          {links.map((link) => (
-            <Link
-              key={link.href + link.label}
-              href={link.href}
-              className="shrink-0 text-xs font-semibold text-ink"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {showMenu &&
+            links.map((link) => (
+              <Link
+                key={link.href + link.label}
+                href={link.href}
+                className="shrink-0 text-xs font-semibold text-ink"
+              >
+                {link.label}
+              </Link>
+            ))}
         </div>
       </div>
 
@@ -55,16 +92,17 @@ export default function PageHeader({
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <ThemeSwitcher />
-          {links.map((link) => (
-            <Link
-              key={link.href + link.label}
-              href={link.href}
-              className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <AuthButton variant="desktop" />
+          {showMenu &&
+            links.map((link) => (
+              <Link
+                key={link.href + link.label}
+                href={link.href}
+                className="flex min-h-11 items-center border border-ink px-4 text-sm font-semibold"
+              >
+                {link.label}
+              </Link>
+            ))}
+          {showMenu && <AuthButton variant="desktop" />}
         </div>
       </div>
     </header>
